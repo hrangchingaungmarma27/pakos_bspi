@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public member names/batches are visible. Only admins can create, edit or delete.
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /members/{memberId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /events/{eventId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    // Financial data is private to approved admins. Never make these collections public.
+    match /dues/{recordId} {
+      allow read, write: if isAdmin();
+    }
+    match /loans/{loanId} {
+      allow read, write: if isAdmin();
+    }
+    match /repayments/{repaymentId} {
+      allow read, write: if isAdmin();
+    }
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

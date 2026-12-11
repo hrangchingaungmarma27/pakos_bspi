@@ -1,0 +1,1 @@
+Firebase Hosting uses the generated dist directory. Vite build places index.html there.
